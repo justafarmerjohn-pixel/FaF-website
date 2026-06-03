@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Barn Seed Market Ledger</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --wood-dark: #3a2415;
+      --wood-mid: #5a3822;
+      --wood-light: #f3e0c7;
+      --iron-dark: #2b2b2b;
+      --accent: #5f8f3d;
+      --accent-soft: #8fbf5a;
+      --text-main: #fdf7ec;
+      --text-muted: #d2c4aa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+        url("https://i.imgur.com/7s4X8qC.jpeg");
+      background-size: cover;
+      background-position: center;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .board {
+      width: 100%;
+      max-width: 1100px;
+      background:
+        linear-gradient(135deg, #3a2415, #5a3822);
+      border-radius: 10px;
+      border: 4px solid #2b1a10;
+      box-shadow:
+        0 18px 40px rgba(0,0,0,0.8),
+        inset 0 0 0 1px rgba(255,255,255,0.05);
+      padding: 14px 14px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board::before,
+    .board::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5f5f5, #b0b0b0 60%, #4a4a4a);
+      top: 10px;
+      box-shadow:
+        0 0 0 2px #1b1b1b,
+        0 2px 4px rgba(0,0,0,0.8);
+    }
+    .board::before { left: 14px; }
+    .board::after { right: 14px; }
+
+    header {
+      padding: 10px 10px 12px;
+      border-bottom: 2px solid rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stamp {
+      border-radius: 6px;
+      border: 2px solid rgba(0,0,0,0.6);
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      background: rgba(0,0,0,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stamp span {
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.4fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(255,255,255,0.12), transparent 55%),
+                  var(--wood-light);
+      border-radius: 8px;
+      border: 2px solid var(--iron-dark);
+      box-shadow:
+        0 4px 10px rgba(0,0,0,0.7),
+        inset 0 0 0 1px rgba(0,0,0,0.25);
+      padding: 10px 10px 12px;
+      color: #2b1a10;
+      position: relative;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 4px;
+      border: 1px dashed rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-family: "Georgia", serif;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #3a2415;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: #6b4b2e;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid #6b4b2e;
+      background: rgba(255,255,255,0.6);
+      color: #4b2f1a;
+      white-space: nowrap;
+    }
+
+    .tag-green {
+      border-color: var(--accent);
+      color: #234015;
+      background: #dbecc7;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      padding: 5px 6px;
+      text-align: right;
+      border-bottom: 1px solid #d1bfa1;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      background: #e7d3b2;
+      color: #4b2f1a;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f6ebd9;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: #fdf7ec;
+    }
+
+    tbody tr:hover {
+      background: #f0e0c5;
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #6b4b2e;
+    }
+
+    select, input {
+      border-radius: 4px;
+      border: 1px solid #b89a73;
+      padding: 5px 7px;
+      font-size: 0.85rem;
+      background: #fdf7ec;
+      color: #3a2415;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(95,143,61,0.6);
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .btn {
+      border-radius: 4px;
+      border: 1px solid #2b2b2b;
+      background: linear-gradient(180deg, #8fbf5a, #5f8f3d);
+      color: #fdf7ec;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #2b2b2b;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #2b2b2b;
+    }
+
+    .result {
+      margin-top: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1px solid #b89a73;
+      background: #fbf1df;
+      font-size: 0.8rem;
+      display: grid;
+      gap: 4px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .result-label {
+      color: #6b4b2e;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+    }
+
+    .result-value {
+      font-weight: 600;
+      color: #3a2415;
+    }
+
+    .result-highlight {
+      color: #234015;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: #6b4b2e;
+    }
+
+    footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 2px solid rgba(0,0,0,0.5);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header>
+      <div class="title-block">
+        <h1>Barn Seed Market Ledger</h1>
+        <p class="subtitle">
+          Hand‑written prices for seed boxes, pallets, and selling values. Pallets are 5% cheaper than 27 boxes.
+        </p>
+      </div>
+      <div class="stamp">
+        <span>🌾</span>
+        Farm Account • Pallet Discount 5%
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: TABLE -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Seed price sheet</div>
+            <div class="card-subtitle">Edit numbers in the code when you know your prices.</div>
+          </div>
+          <div class="tag">Static ledger</div>
+        </div>
+
+        <div style="max-height: 320px; overflow: auto; border-radius: 4px;">
+          <table id="seed-table">
+            <thead>
+              <tr>
+                <th>Seed</th>
+                <th>Per seed</th>
+                <th>Seeds / box</th>
+                <th>Box price</th>
+                <th>Pallet (27×)</th>
+                <th>Per seed (pallet)</th>
+                <th>Sell / seed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <p class="hint">
+          To change anything, open this file and edit the <code>seedData</code> list in the script section.
+        </p>
+      </section>
+
+      <!-- RIGHT: CALCULATOR -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Buying calculator</div>
+            <div class="card-subtitle">Find the cheapest mix of pallets and boxes for a target seed amount.</div>
+          </div>
+          <div class="tag tag-green">Live math</div>
+        </div>
+
+        <div class="flex-row">
+          <div class="input-group">
+            <label for="seed-select">Seed type</label>
+            <select id="seed-select"></select>
+          </div>
+          <div class="input-group">
+            <label for="seed-amount">Target seeds</label>
+            <input id="seed-amount" type="number" min="1" value="1000" />
+          </div>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <button class="btn" id="calc-btn">
+            <span>🧮</span>
+            Calculate best deal
+          </button>
+        </div>
+
+        <div class="result" id="result-box" style="display:none;">
+          <div class="result-row">
+            <div class="result-label">Strategy</div>
+            <div class="result-value result-highlight" id="result-strategy"></div>
+          </div>
+          <div class="result-row">
+            <div class="result-label">Total seeds</div>
+            <div class="result-value" id="result-total-seeds"></div>
+          </div>
+          <div class="result-row">
+            <div class="result-label">Total cost</div>
+            <div class="result-value" id="result-total-cost"></div>
+          </div>
+          <div class="result-row">
+            <div class="result-label">Effective per seed</div>
+            <div class="result-value" id="result-per-seed"></div>
+          </div>
+          <div class="result-row">
+            <div class="result-label">Potential sell value</div>
+            <div class="result-value" id="result-sell-value"></div>
+          </div>
+        </div>
+
+        <p class="hint">
+          Pallet rule: 27 boxes bundled together are always priced exactly 5% cheaper than buying 27 boxes separately.
+        </p>
+      </section>
+    </div>
+
+    <footer>
+      <div>File type: static HTML. You can host this anywhere—no server logic needed.</div>
+      <div>Adjust prices, box sizes, and sell values directly in the <code>seedData</code> list.</div>
+    </footer>
+  </div>
+
+  <script>
+    // 🌾 EDIT YOUR GAME DATA HERE
+    // pricePerSeed, seedsPerBox, sellPerSeed are all numbers you can fill in later.
+    const seedData = [
+      { id: "wheat",           name: "Wheat",           pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "corn",            name: "Corn",            pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "oat",             name: "Oat",             pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "rice",            name: "Rice",            pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "sugar_cane",      name: "Sugar Cane",      pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "soybeans",        name: "Soybeans",        pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "cabbage",         name: "Cabbage",         pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "tomato",          name: "Tomato",          pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "potato",          name: "Potato",          pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "carrot",          name: "Carrot",          pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "alien_tentacles", name: "Alien Tentacles", pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "cocoa_tree",      name: "Cocoa Tree",      pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "pine_tree",       name: "Pine Tree",       pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "cypress_tree",    name: "Cypress Tree",    pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 },
+      { id: "birch_tree",      name: "Birch Tree",      pricePerSeed: 0, seedsPerBox: 0, sellPerSeed: 0 }
+    ];
+
+    const PALLET_BOX_COUNT = 27;
+    const PALLET_DISCOUNT = 0.05; // 5%
+
+    function formatCurrency(v) {
+      return v.toFixed(2);
+    }
+
+    function buildTable() {
+      const tbody = document.querySelector("#seed-table tbody");
+      tbody.innerHTML = "";
+
+      seedData.forEach(seed => {
+        const boxPrice = seed.pricePerSeed * seed.seedsPerBox;
+        const palletBase = boxPrice * PALLET_BOX_COUNT;
+        const palletPrice = palletBase * (1 - PALLET_DISCOUNT);
+        const palletSeeds = seed.seedsPerBox * PALLET_BOX_COUNT;
+        const palletPerSeed = palletSeeds > 0 ? palletPrice / palletSeeds : 0;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${seed.name}</td>
+          <td>${formatCurrency(seed.pricePerSeed)}</td>
+          <td>${seed.seedsPerBox}</td>
+          <td>${formatCurrency(boxPrice)}</td>
+          <td>${formatCurrency(palletPrice)} <span style="font-size:0.7rem;color:#234015;">(-5%)</span></td>
+          <td>${formatCurrency(palletPerSeed)}</td>
+          <td>${formatCurrency(seed.sellPerSeed)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function buildSelect() {
+      const select = document.getElementById("seed-select");
+      select.innerHTML = "";
+      seedData.forEach(seed => {
+        const opt = document.createElement("option");
+        opt.value = seed.id;
+        opt.textContent = seed.name;
+        select.appendChild(opt);
+      });
+    }
+
+    function calculateBestCombo() {
+      const select = document.getElementById("seed-select");
+      const amountInput = document.getElementById("seed-amount");
+      const resultBox = document.getElementById("result-box");
+
+      const seedId = select.value;
+      const targetSeeds = Math.max(1, parseInt(amountInput.value || "0", 10));
+
+      const seed = seedData.find(s => s.id === seedId);
+      if (!seed || seed.seedsPerBox <= 0 || seed.pricePerSeed <= 0) {
+        resultBox.style.display = "none";
+        return;
+      }
+
+      const boxSeeds = seed.seedsPerBox;
+      const boxPrice = seed.pricePerSeed * boxSeeds;
+
+      const palletSeeds = boxSeeds * PALLET_BOX_COUNT;
+      const palletBase = boxPrice * PALLET_BOX_COUNT;
+      const palletPrice = palletBase * (1 - PALLET_DISCOUNT);
+
+      let best = null;
+      const maxPallets = Math.ceil(targetSeeds / palletSeeds) + 2;
+
+      for (let pallets = 0; pallets <= maxPallets; pallets++) {
+        const seedsFromPallets = pallets * palletSeeds;
+        const remainingSeeds = Math.max(0, targetSeeds - seedsFromPallets);
+
+        const boxes = Math.ceil(remainingSeeds / boxSeeds);
+        const seedsFromBoxes = boxes * boxSeeds;
+
+        const totalSeeds = seedsFromPallets + seedsFromBoxes;
+        if (totalSeeds < targetSeeds) continue;
+
+        const cost = pallets * palletPrice + boxes * boxPrice;
+        if (!best || cost < best.cost) {
+          best = { pallets, boxes, totalSeeds, cost };
+        }
+      }
+
+      if (!best) {
+        resultBox.style.display = "none";
+        return;
+      }
+
+      const perSeed = best.cost / best.totalSeeds;
+      const sellValue = best.totalSeeds * seed.sellPerSeed;
+
+      const strategyParts = [];
+      if (best.pallets > 0) strategyParts.push(`${best.pallets} pallet(s)`);
+      if (best.boxes > 0) strategyParts.push(`${best.boxes} box(es)`);
+      if (strategyParts.length === 0) strategyParts.push("Buy seeds individually");
+
+      document.getElementById("result-strategy").textContent = strategyParts.join(" + ");
+      document.getElementById("result-total-seeds").textContent = `${best.totalSeeds} seeds`;
+      document.getElementById("result-total-cost").textContent = formatCurrency(best.cost);
+      document.getElementById("result-per-seed").textContent = `${formatCurrency(perSeed)} per seed`;
+      document.getElementById("result-sell-value").textContent = formatCurrency(sellValue);
+
+      resultBox.style.display = "grid";
+    }
+
+    document.getElementById("calc-btn").addEventListener("click", calculateBestCombo);
+
+    buildTable();
+    buildSelect();
+  </script>
+</body>
+  </html>
